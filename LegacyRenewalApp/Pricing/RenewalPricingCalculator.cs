@@ -2,7 +2,7 @@
 
 namespace LegacyRenewalApp
 {
-    public class RenewalPricingCalculator
+    public class RenewalPricingCalculator : IRenewalPricingCalculator
     {
         public PricingResult Calculate(
             Customer customer,

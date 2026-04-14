@@ -4,32 +4,35 @@ namespace LegacyRenewalApp
 {
     public class SubscriptionRenewalService
     {
-        private readonly CustomerRepository _customerRepository;
-        private readonly SubscriptionPlanRepository _planRepository;
+        private readonly ICustomerRepository _customerRepository;
+        private readonly ISubscriptionPlanRepository _planRepository;
         private readonly IRenewalRequestValidator _validator;
-        private readonly RenewalPricingCalculator _pricingCalculator;
-        private readonly RenewalInvoiceFactory _invoiceFactory;
+        private readonly IRenewalPricingCalculator _pricingCalculator;
+        private readonly IRenewalInvoiceFactory _invoiceFactory;
         private readonly IBillingGateway _billingGateway;
-        private readonly RenewalEmailService _emailService;
+        private readonly IRenewalEmailService _emailService;
 
         public SubscriptionRenewalService()
-            : this(
-                new CustomerRepository(),
-                new SubscriptionPlanRepository(),
-                new RenewalRequestValidator(),
-                new RenewalPricingCalculator(),
-                new RenewalInvoiceFactory(),
-                new LegacyBillingGatewayAdapter())
         {
+            IBillingGateway billingGateway = new LegacyBillingGatewayAdapter();
+
+            _customerRepository = new CustomerRepository();
+            _planRepository = new SubscriptionPlanRepository();
+            _validator = new RenewalRequestValidator();
+            _pricingCalculator = new RenewalPricingCalculator();
+            _invoiceFactory = new RenewalInvoiceFactory();
+            _billingGateway = billingGateway;
+            _emailService = new RenewalEmailService(billingGateway);
         }
 
         public SubscriptionRenewalService(
-            CustomerRepository customerRepository,
-            SubscriptionPlanRepository planRepository,
+            ICustomerRepository customerRepository,
+            ISubscriptionPlanRepository planRepository,
             IRenewalRequestValidator validator,
-            RenewalPricingCalculator pricingCalculator,
-            RenewalInvoiceFactory invoiceFactory,
-            IBillingGateway billingGateway)
+            IRenewalPricingCalculator pricingCalculator,
+            IRenewalInvoiceFactory invoiceFactory,
+            IBillingGateway billingGateway,
+            IRenewalEmailService emailService)
         {
             _customerRepository = customerRepository;
             _planRepository = planRepository;
@@ -37,7 +40,7 @@ namespace LegacyRenewalApp
             _pricingCalculator = pricingCalculator;
             _invoiceFactory = invoiceFactory;
             _billingGateway = billingGateway;
-            _emailService = new RenewalEmailService(_billingGateway);
+            _emailService = emailService;
         }
 
         public RenewalInvoice CreateRenewalInvoice(

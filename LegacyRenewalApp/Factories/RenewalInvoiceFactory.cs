@@ -2,7 +2,7 @@
 
 namespace LegacyRenewalApp
 {
-    public class RenewalInvoiceFactory
+    public class RenewalInvoiceFactory : IRenewalInvoiceFactory
     {
         public RenewalInvoice Create(
             int customerId,

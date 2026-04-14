@@ -1,6 +1,6 @@
 ﻿namespace LegacyRenewalApp
 {
-    public class RenewalEmailService
+    public class RenewalEmailService : IRenewalEmailService
     {
         private readonly IBillingGateway _billingGateway;
 
